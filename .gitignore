@@ -1,0 +1,21 @@
+# Sekrety i dane zdrowotne - nigdy do repozytorium
+logindata*.json
+*.env
+.env*
+config.toml
+dane/
+zrzut*.json
+*.pem
+*.key
+id_*
+# Zawiera adresy lub ustawienia lokalne
+wyswietlacz/cukier/lokalne.h
+# Pliki robocze
+__pycache__/
+*.pyc
+venv/
+.venv/
+build/
+*.exe
+*.o
+.claude/

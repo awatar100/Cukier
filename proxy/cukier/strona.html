@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>CUKIER</title>
+<style>
+body { background:#0d0600; color:#ff8400; font-family:'Courier New',Courier,monospace; margin:20px; text-shadow:0 0 5px #ff8400; }
+hr { border:0; border-top:1px solid #ff8400; box-shadow:0 0 3px #ff8400; }
+.ascii-art { font-size:8px; line-height:8px; white-space:pre; margin-bottom:20px; color:#ff5500; text-shadow:0 0 8px #ff5500; }
+.system-panel { border:1px solid #ff8400; padding:15px; margin-bottom:20px; background:#1a0c00; box-shadow:inset 0 0 10px rgba(255,132,0,.2); }
+.btn { padding:6px 12px; background:#331a00; color:#ff8400; border:1px solid #ff8400; cursor:pointer; font-family:inherit; font-weight:bold; text-shadow:inherit; }
+.btn:hover { background:#ff8400; color:#0d0600; }
+.btn { min-height:44px; min-width:52px; font-size:18px; }
+.btn[aria-pressed="true"] { background:#ff8400; color:#0d0600; text-shadow:none; }
+.btn:focus-visible, summary:focus-visible, svg:focus-visible { outline:3px solid #ffd9ad; outline-offset:2px; }
+main, header { max-width:1100px; margin-left:auto; margin-right:auto; }
+header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
+h1 { margin:0; font-size:inherit; }
+.uwaga { font-size:18px; font-weight:bold; margin:0; }
+#symulacja, #polaczenie { background:#ff8400; color:#0d0600; text-shadow:none; font-weight:bold; font-size:20px; padding:10px 15px; margin-bottom:20px; }
+.teraz { display:flex; flex-wrap:wrap; align-items:center; gap:10px 40px; }
+#wartosc { font-size:clamp(88px,30vw,220px); line-height:.95; font-weight:bold; font-family:'Arial Black',Arial,Helvetica,sans-serif; }
+#wartosc.slowo { font-size:clamp(44px,13vw,120px); overflow-wrap:anywhere; }
+#wartosc small { font:bold 20px 'Courier New',Courier,monospace; }
+.opis { font-size:22px; line-height:1.5; flex:1 1 280px; }
+.opis div { margin:2px 0; }
+#status { font-size:30px; font-weight:bold; }
+#trend svg { width:44px; height:44px; vertical-align:middle; margin-right:8px; }
+.maly { font-size:16px; }
+#ramka { position:relative; }
+#wykres { display:block; width:100%; height:340px; touch-action:pan-y; }
+#wykres text { fill:#ff8400; font-size:14px; }
+#wykres .siatka { stroke:#5c3000; stroke-width:1; }
+#wykres .linia { fill:none; stroke:#ff8400; stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
+#dymek { position:absolute; top:0; pointer-events:none; background:#0d0600; border:1px solid #ff8400; padding:6px 10px; font-size:18px; white-space:nowrap; }
+summary { cursor:pointer; font-size:18px; padding:8px 0; }
+table { border-collapse:collapse; font-size:18px; }
+td, th { text-align:left; padding:4px 24px 4px 0; border-bottom:1px solid #5c3000; }
+[hidden] { display:none !important; }
+@media (max-width:600px) { body { margin:10px; } .ascii-art { font-size:6px; line-height:6px; } #wykres { height:260px; } }
+</style>
+</head>
+<body>
+<header>
+<h1 aria-label="Cukier"><div class="ascii-art" aria-hidden="true"> ██████╗██╗   ██╗██╗  ██╗██╗███████╗██████╗
+██╔════╝██║   ██║██║ ██╔╝██║██╔════╝██╔══██╗
+██║     ██║   ██║█████╔╝ ██║█████╗  ██████╔╝
+██║     ██║   ██║██╔═██╗ ██║██╔══╝  ██╔══██╗
+╚██████╗╚██████╔╝██║  ██╗██║███████╗██║  ██║
+ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚═╝╚══════╝╚═╝  ╚═╝</div></h1>
+<div role="group" aria-label="Język / Language">
+<button class="btn" id="pl" lang="pl">PL</button>
+<button class="btn" id="en" lang="en">EN</button>
+</div>
+</header>
+<main>
+<div id="symulacja" hidden data-t="symulacja"></div>
+<div id="polaczenie" role="alert" hidden></div>
+<section class="system-panel teraz">
+<div id="wartosc" aria-live="polite">…</div>
+<div class="opis">
+<div id="status"></div>
+<div id="trend"></div>
+<div id="wiek"></div>
+<div id="godzina"></div>
+<div id="czujnik" class="maly"></div>
+</div>
+</section>
+<section class="system-panel">
+<div id="tytul"></div>
+<div id="ramka"><svg id="wykres" tabindex="0" role="img"></svg><div id="dymek" hidden></div></div>
+<details><summary data-t="tabela"></summary><table><thead><tr><th data-t="czas"></th><th>mg/dl</th></tr></thead><tbody id="tabela"></tbody></table></details>
+</section>
+<hr>
+<p class="uwaga" data-t="uwaga"></p>
+</main>
+<script>
+"use strict";
+const T = {
+ pl: { symulacja:"SYMULACJA: to nie są prawdziwe odczyty", uwaga:"To tylko podgląd. Nie zastępuje alarmów pompy i nie służy do dawkowania insuliny.",
+  tabela:"Ostatnie pomiary w tabeli", czas:"Czas", brakProxy:"BRAK POŁĄCZENIA Z PROXY. Dane na stronie nie są odświeżane.",
+  tytul:n=>"Ostatnie pomiary: "+n+", mg/dl", wykres:"Wykres glukozy w czasie", temu:"Wiek pomiaru: ", godz:"Ostatni pomiar: ", brak:"Brak pomiarów",
+  ostatnio:"Ostatnia znana wartość: ", trend:"Trend: ", trendy:["stabilnie","łagodnie w górę","stromo w górę","gwałtownie w górę","łagodnie w dół","stromo w dół","gwałtownie w dół"],
+  czujnik:"Stan czujnika", system:"stan systemu", min:"min", h:"godz.",
+  Low:"ZA NISKO", High:"ZA WYSOKO", NoServer:"BRAK SIECI", NotRecived:"POMPA DALEKO", NoGoodData:"ZŁE DANE", Other:"INNE", stare:"STARY ODCZYT",
+  kod:{OK:"Odczyt aktualny",START:"Uruchamianie, brak jeszcze danych",LOGOWANIE:"Wymagane ponowne logowanie",SIEC:"Brak połączenia z CareLink",TELEFON:"Telefon poza zasięgiem",POMPA:"Brak łączności telefonu z pompą",TELEFON_STARE:"Telefon nie wysłał danych od ponad 15 min",AKTUALIZACJA:"Trwa aktualizacja systemu",CZUJNIK:"Czujnik nie podaje ważnej wartości",STARY_POMIAR:"Ostatni pomiar jest starszy niż 15 min",NIEZNANY:"Nieznany stan"} },
+ en: { symulacja:"SIMULATION: these are not real readings", uwaga:"View only. It does not replace the pump alarms and must not be used for insulin dosing.",
+  tabela:"Recent readings as a table", czas:"Time", brakProxy:"NO CONNECTION TO THE PROXY. This page is not being updated.",
+  tytul:n=>"Recent readings: "+n+", mg/dl", wykres:"Glucose over time", temu:"Reading age: ", godz:"Last reading: ", brak:"No readings",
+  ostatnio:"Last known value: ", trend:"Trend: ", trendy:["steady","rising slowly","rising fast","rising very fast","falling slowly","falling fast","falling very fast"],
+  czujnik:"Sensor state", system:"system state", min:"min", h:"h",
+  Low:"TOO LOW", High:"TOO HIGH", NoServer:"NO NETWORK", NotRecived:"PUMP FAR", NoGoodData:"BAD DATA", Other:"OTHER", stare:"OLD READING",
+  kod:{OK:"Reading is current",START:"Starting, no data yet",LOGOWANIE:"New login required",SIEC:"Cannot reach CareLink",TELEFON:"Phone out of range",POMPA:"Phone cannot reach the pump",TELEFON_STARE:"Phone has sent no data for over 15 min",AKTUALIZACJA:"System update in progress",CZUJNIK:"Sensor gives no valid value",STARY_POMIAR:"Last reading is over 15 min old",NIEZNANY:"Unknown state"} }
+};
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+let jezyk = "pl", dane = null, odebrano = 0, blad = false, punkty = [], wybrany = -1;
+try { if (localStorage.getItem("jezyk") === "en") jezyk = "en"; } catch (e) {}
+const el = (nazwa, a, tekst) => { const e = document.createElementNS(NS, nazwa); for (const k in a) e.setAttribute(k, a[k]); if (tekst !== undefined) e.textContent = tekst; return e; };
+const godzina = (t, dzien) => new Date(t * 1000).toLocaleString(jezyk === "pl" ? "pl-PL" : "en-GB", dzien ? {weekday:"short",hour:"2-digit",minute:"2-digit"} : {hour:"2-digit",minute:"2-digit"});
+const wart = (sg, stan) => stan === "OK" ? String(sg) : T[jezyk][stan];
+const tekst = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+function trwanie(s) { const t = T[jezyk], m = Math.floor(s / 60); return m < 60 ? m + " " + t.min : Math.floor(m / 60) + " " + t.h + " " + (m % 60) + " " + t.min; }
+function rodzajTrendu(r) { const a = Math.abs(r), k = a < 3 ? 0 : a < 10 ? 1 : a < 25 ? 2 : 3; return r < 0 && k ? k + 3 : k; }
+
+function pokaz() {
+  const t = T[jezyk];
+  document.documentElement.lang = jezyk;
+  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t[e.dataset.t]);
+  for (const j of ["pl", "en"]) $(j).setAttribute("aria-pressed", j === jezyk);
+  $("symulacja").hidden = "%SYMULACJA%" !== "1";
+  $("polaczenie").hidden = !blad; tekst("polaczenie", blad ? t.brakProxy : "");
+  if (!dane) return;
+  const wiek = dane.seq ? dane.wiek_s + Math.floor((Date.now() - odebrano) / 1000) : -1;
+  const ost = dane.pomiary[dane.pomiary.length - 1];
+  // Strona tez liczy wiek, bo przy braku lacznosci z proxy status bylby nieaktualny.
+  const stary = wiek > 900, swiezy = ["OK", "Low", "High"].includes(dane.status) && !stary && ost;
+  $("wartosc").classList.toggle("slowo", !(swiezy && dane.status === "OK"));
+  if (swiezy && dane.status === "OK") { if ($("wartosc").dataset.w !== ost[1] + jezyk) $("wartosc").innerHTML = ost[1] + "<small> mg/dl</small>"; $("wartosc").dataset.w = ost[1] + jezyk; }
+  else { $("wartosc").dataset.w = ""; tekst("wartosc", ["OK", "Low", "High"].includes(dane.status) && stary ? t.stare : t[dane.status]); }
+  tekst("status", stary && dane.kod === "OK" ? t.kod.STARY_POMIAR : t.kod[dane.kod]);
+  $("trend").textContent = "";
+  if (swiezy && dane.roznica !== null) {
+    const r = rodzajTrendu(dane.roznica), kat = [0, -30, -60, -90, 30, 60, 90][r];
+    const s = el("svg", {viewBox:"0 0 24 24", "aria-hidden":"true"});
+    s.append(el("path", {d:"M3 12H20M13 5L20 12L13 19", fill:"none", stroke:"#ff8400", "stroke-width":3, transform:"rotate(" + kat + " 12 12)"}));
+    $("trend").append(s, t.trend + t.trendy[r] + " (" + (dane.roznica > 0 ? "+" : "") + dane.roznica + ")");
+  }
+  if (wiek < 0) { tekst("wiek", t.brak); tekst("godzina", ""); }
+  else { tekst("wiek", t.temu + trwanie(wiek)); tekst("godzina", swiezy ? t.godz + godzina(ost[0]) : t.ostatnio + wart(ost[1], ost[2]) + " (" + godzina(ost[0], wiek > 43200) + ")"); }
+  tekst("czujnik", t.czujnik + ": " + (dane.sensorState || "-") + ", " + t.system + ": " + (dane.systemStatusMessage || "-"));
+}
+
+function rysuj() {
+  const t = T[jezyk], s = $("wykres"), p = dane ? dane.pomiary : [];
+  s.textContent = ""; punkty = []; wybrany = -1; $("dymek").hidden = true;
+  tekst("tytul", t.tytul(p.length)); s.setAttribute("aria-label", t.wykres + ". " + t.tytul(p.length));
+  const W = s.clientWidth, H = s.clientHeight, L = 40, R = 14, G = 14, D = 28;
+  if (!W) return;
+  s.setAttribute("viewBox", "0 0 " + W + " " + H);
+  const y = v => G + (400 - v) / 350 * (H - G - D);
+  for (const v of [50, 100, 150, 200, 250, 300, 350, 400]) { s.append(el("line", {class:"siatka", x1:L, x2:W - R, y1:y(v), y2:y(v)})); if (v % 100 === 0 || v === 50) s.append(el("text", {x:L - 6, y:y(v) + 5, "text-anchor":"end"}, v)); }
+  if (p.length) {
+    const t2 = Math.max(p[p.length - 1][0], dane.seq + dane.wiek_s), t1 = Math.min(p[0][0], t2 - 3600), x = v => L + (v - t1) / (t2 - t1) * (W - L - R);
+    const godz = (t2 - t1) / 3600, krok = [1, 2, 3, 4, 6, 8, 12].find(k => godz / k * 62 <= W - L - R) || 12;
+    const d = new Date(t1 * 1000); d.setMinutes(0, 0, 0);
+    for (let i = 0; i < 60; i++) { d.setHours(d.getHours() + 1); const v = d / 1000; if (v > t2) break; if (d.getHours() % krok) continue;
+      s.append(el("line", {class:"siatka", x1:x(v), x2:x(v), y1:G, y2:H - D})); if (x(v) > L + 8 && x(v) < W - 24) s.append(el("text", {x:x(v), y:H - 8, "text-anchor":"middle"}, godzina(v))); }
+    let sciezka = "", poprz = null;
+    p.forEach((q, i) => {
+      const px = x(q[0]), py = y(q[2] === "Low" ? 50 : q[2] === "High" ? 400 : q[1]);
+      const przerwa = poprz === null || q[0] - poprz > 450, sam = przerwa && (i === p.length - 1 || p[i + 1][0] - q[0] > 450);
+      sciezka += (przerwa ? "M" : "L") + px.toFixed(1) + " " + py.toFixed(1);
+      if (sam && q[2] === "OK") s.append(el("circle", {cx:px, cy:py, r:2, fill:"#ff8400"}));
+      if (q[2] !== "OK") s.append(el("path", {d:"M" + (px - 4) + " " + (py + (q[2] === "Low" ? -4 : 4)) + "h8l-4 " + (q[2] === "Low" ? 7 : -7) + "z", fill:"#ffd9ad"}));
+      punkty.push([px, py, q]); poprz = q[0];
+    });
+    s.append(el("path", {class:"linia", d:sciezka}));
+    const [kx, ky] = punkty[punkty.length - 1];
+    s.append(el("circle", {cx:kx, cy:ky, r:5, fill:"#ff8400", stroke:"#1a0c00", "stroke-width":2}));
+  }
+  s.append(el("line", {id:"celownik", stroke:"#ffd9ad", "stroke-width":1, y1:G, y2:H - D, visibility:"hidden"}), el("circle", {id:"znak", r:5, fill:"#ffd9ad", visibility:"hidden"}));
+  const tb = $("tabela"); tb.textContent = "";
+  for (const q of p.slice(-36).reverse()) { const w = tb.insertRow(); w.insertCell().textContent = godzina(q[0], true); w.insertCell().textContent = wart(q[1], q[2]); }
+}
+function wskaz(i) {
+  wybrany = i; const jest = i >= 0 && punkty[i], d = $("dymek"); d.hidden = !jest;
+  for (const id of ["celownik", "znak"]) $(id) && $(id).setAttribute("visibility", jest ? "visible" : "hidden");
+  if (!jest) return;
+  const [x, y, q] = punkty[i]; $("celownik").setAttribute("x1", x); $("celownik").setAttribute("x2", x); $("znak").setAttribute("cx", x); $("znak").setAttribute("cy", y);
+  d.textContent = wart(q[1], q[2]) + (q[2] === "OK" ? " mg/dl" : "") + ", " + godzina(q[0], true);
+  d.style.left = Math.max(0, Math.min(x + 12, $("ramka").clientWidth - d.offsetWidth)) + "px";
+}
+$("wykres").addEventListener("pointermove", e => { const x = e.clientX - $("wykres").getBoundingClientRect().left; let n = -1, o = 1e9; punkty.forEach((p, i) => { const r = Math.abs(p[0] - x); if (r < o) { o = r; n = i; } }); wskaz(n); });
+$("wykres").addEventListener("pointerleave", () => wskaz(-1));
+$("wykres").addEventListener("blur", () => wskaz(-1));
+$("wykres").addEventListener("keydown", e => { const k = {ArrowLeft:-1, ArrowRight:1}[e.key]; if (!k || !punkty.length) return; e.preventDefault(); wskaz(Math.max(0, Math.min(punkty.length - 1, (wybrany < 0 ? punkty.length : wybrany) + k))); });
+for (const j of ["pl", "en"]) $(j).onclick = () => { jezyk = j; try { localStorage.setItem("jezyk", j); } catch (e) {} pokaz(); rysuj(); };
+async function pobierz() {
+  const c = new AbortController(), limit = setTimeout(() => c.abort(), 10000);
+  try { const r = await fetch("/api/strona.json", {signal:c.signal, cache:"no-store"}); if (!r.ok) throw 0; dane = await r.json(); odebrano = Date.now(); blad = false; pokaz(); if (wybrany < 0) rysuj(); }
+  catch (e) { blad = true; pokaz(); }
+  clearTimeout(limit);
+}
+let szer = 0;
+addEventListener("resize", () => { if (innerWidth !== szer) { szer = innerWidth; rysuj(); } });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pobierz(); });
+pokaz(); pobierz(); setInterval(pobierz, 30000); setInterval(pokaz, 5000);
+</script>
+</body>
+</html>

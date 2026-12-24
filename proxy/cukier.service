@@ -1,0 +1,36 @@
+[Unit]
+Description=Cukier: podglad glukozy z CareLink (TCP 1999, HTTP 2000)
+Wants=network-online.target
+After=network-online.target time-sync.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=cukier
+Group=cukier
+WorkingDirectory=/srv/cukier/app
+ExecStart=/srv/cukier/venv/bin/python -m cukier --config /srv/cukier/config.toml
+Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+Restart=always
+RestartSec=10
+TimeoutStopSec=15
+UMask=0077
+
+# Usluga moze pisac tylko do katalogu z tokenem.
+ProtectSystem=strict
+ReadWritePaths=/srv/cukier/dane
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

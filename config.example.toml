@@ -1,0 +1,14 @@
+# Skopiuj jako config.toml. Nie wpisuj tu hasel.
+
+[zrodlo]
+tryb = "symulacja"          # "symulacja" albo "carelink"
+scenariusz = "wszystkie"    # wzrost, spadek, Low, High, powtorka, przerwa, NoServer, NotRecived, NoGoodData, Other, logowanie
+logindata = "/srv/cukier/dane/logindata.json"
+strefa = "Europe/Warsaw"    # uzywana tylko, gdy CareLink nie poda zegara pompy
+
+[siec]
+adres = "0.0.0.0"
+port_tcp = 1999
+port_www = 2000
+# Tylko te sieci moga sie laczyc. Dane nie sa chronione haslem.
+dozwolone = ["127.0.0.0/8", "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"]
