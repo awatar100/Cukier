@@ -223,6 +223,7 @@ class Konfiguracja(unittest.TestCase):
         f = filtr(["192.168.0.0/16"])
         self.assertTrue(f("192.168.1.5") and f("::ffff:192.168.1.5"))
         self.assertFalse(f("8.8.8.8") or f("zle"))
+        self.assertTrue(filtr(["192.168.1.0/16"])("192.168.1.10"))
 
 
 if __name__ == "__main__":

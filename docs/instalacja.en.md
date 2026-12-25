@@ -6,14 +6,28 @@
 
 ## 1. Proxy on the server
 
+**SSH key.** It replaces the password when you log in to the server. Create it on your computer:
+
+```powershell
+ssh-keygen -t ed25519 -C cukier -f "$env:USERPROFILE\.ssh\cukier"
+```
+
 **SSH alias.** Add this to `C:\Users\YOUR-NAME\.ssh\config` (create the file if it does not exist):
 
 ```
 Host cukier-serwer
     HostName SERVER-ADDRESS
     User USER
-    IdentityFile ~/.ssh/KEY-NAME
+    IdentityFile ~/.ssh/cukier
 ```
+
+**Adding the key to the server.** You enter the server password once:
+
+```powershell
+Get-Content "$env:USERPROFILE\.ssh\cukier.pub" | ssh cukier-serwer "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+```
+
+`ssh cukier-serwer` should now log in without asking for the server password.
 
 **Copying.** In the project folder:
 
@@ -32,6 +46,12 @@ ssh -t cukier-serwer "sudo bash cukier/proxy/install.sh"
 The script creates the user `cukier` without login, the folder `/srv/cukier` and the service `cukier.service`. It does not change PostgreSQL, Node-RED, Grafana or the firewall. The same command updates an existing installation; `config.toml` and the token are kept.
 
 **Checking.** Open `http://SERVER-ADDRESS:2000`. The page shows SIMULATION. Restart the server and check that the page comes back by itself.
+
+**Firewall.** If the page works on the server but not from another computer, a firewall blocks the ports. For `ufw` and a 192.168.1.x network:
+
+```
+sudo ufw allow from 192.168.1.0/24 to any port 1999,2000 proto tcp
+```
 
 **Access.** The program accepts connections only from the networks listed in `config.toml` under `dozwolone` ("allowed"). Do not forward ports 1999 and 2000 on the router: health data is not protected by a password.
 

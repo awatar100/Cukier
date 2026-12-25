@@ -31,7 +31,8 @@ def wczytaj(plik=None):
 
 
 def filtr(sieci):
-    sieci = [ipaddress.ip_network(s) for s in sieci]
+    # strict=False: "192.168.1.0/16" znaczy to samo co "192.168.0.0/16"
+    sieci = [ipaddress.ip_network(s, strict=False) for s in sieci]
 
     def dozwolony(ip):
         try:

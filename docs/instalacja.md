@@ -6,14 +6,28 @@
 
 ## 1. Proxy na serwerze
 
+**Klucz SSH.** Zastępuje hasło przy logowaniu na serwer. Utwórz go na swoim komputerze:
+
+```powershell
+ssh-keygen -t ed25519 -C cukier -f "$env:USERPROFILE\.ssh\cukier"
+```
+
 **Alias SSH.** Dopisz do pliku `C:\Users\TWOJA-NAZWA\.ssh\config` (utwórz go, jeśli nie istnieje):
 
 ```
 Host cukier-serwer
     HostName ADRES-SERWERA
     User UZYTKOWNIK
-    IdentityFile ~/.ssh/NAZWA-KLUCZA
+    IdentityFile ~/.ssh/cukier
 ```
+
+**Dodanie klucza na serwerze.** Jednorazowo podasz hasło do serwera:
+
+```powershell
+Get-Content "$env:USERPROFILE\.ssh\cukier.pub" | ssh cukier-serwer "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+```
+
+Polecenie `ssh cukier-serwer` powinno teraz logować bez pytania o hasło do serwera.
 
 **Kopiowanie.** W katalogu projektu:
 
@@ -32,6 +46,12 @@ ssh -t cukier-serwer "sudo bash cukier/proxy/install.sh"
 Skrypt zakłada użytkownika `cukier` bez logowania, katalog `/srv/cukier` i usługę `cukier.service`. Nie zmienia PostgreSQL, Node-RED, Grafany ani zapory. To samo polecenie służy do aktualizacji; `config.toml` i token zostają.
 
 **Sprawdzenie.** Otwórz `http://ADRES-SERWERA:2000`. Strona pokaże napis SYMULACJA. Uruchom serwer ponownie i sprawdź, czy strona wraca sama.
+
+**Zapora.** Jeśli strona działa na serwerze, a z innego komputera nie, porty blokuje zapora. Dla `ufw` i sieci 192.168.1.x:
+
+```
+sudo ufw allow from 192.168.1.0/24 to any port 1999,2000 proto tcp
+```
 
 **Dostęp.** Program przyjmuje połączenia tylko z sieci wpisanych w `config.toml` jako `dozwolone`. Nie przekierowuj portów 1999 i 2000 na routerze: dane zdrowotne nie są chronione hasłem.
 
