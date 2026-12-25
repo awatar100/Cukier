@@ -86,7 +86,7 @@ You need a separate **Care Partner** account, used only by this system and linke
 
 1. In the CareLink Connect app, log in to the Care Partner account and send a request using the patient's CareLink username. Both accounts must be registered in the same country.
 2. The patient accepts the request within 24 hours in the MiniMed Mobile app (Sync to CareLink, Manage Care Partners) or on the CareLink Personal website.
-3. Check that CareLink Connect shows the readings, then log out of the app.
+3. Check that CareLink Connect shows the readings, then log out of the app. **Once you have logged in with the script, do not log in to this account anywhere else.** It ends the server session, and the error only appears after about 3 hours.
 
 A person must log in on a computer with a screen, because there is a captcha to solve. You need Firefox, Git and Python 3.11.
 

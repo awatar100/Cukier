@@ -2,11 +2,13 @@
 import json
 import logging
 import os
+import re
 import sys
 import tempfile
 
 from .zrodlo import BladLogowania, BladSieci
 
+log = logging.getLogger("cukier.carelink")
 LIMIT_CZASU = (10, 30)      # polaczenie, odpowiedz [s]
 
 
@@ -27,12 +29,25 @@ def _wczytaj_biblioteke():
 
         @staticmethod
         def post(*a, **k):
-            return requests.post(*a, **{"timeout": LIMIT_CZASU, **k})
+            odp = requests.post(*a, **{"timeout": LIMIT_CZASU, **k})
+            dane = k.get("data")
+            if isinstance(dane, dict) and dane.get("grant_type") == "refresh_token" and odp.status_code != 200:
+                log.warning("CareLink odmowil odswiezenia logowania: HTTP %s, %s", odp.status_code, powod_odmowy(odp))
+            return odp
 
     bib.requests = Requests
     bib.log = logging.getLogger("carelink")     # bez wpisow INFO przy kazdym pobraniu
     bib.log.setLevel(logging.WARNING)
     return bib
+
+
+def powod_odmowy(odp):
+    """Kod bledu OAuth, np. invalid_grant. Tylko krotki kod z malych liter, nigdy tresc odpowiedzi."""
+    try:
+        kod = odp.json().get("error")
+    except Exception:
+        return "bez kodu"
+    return kod if isinstance(kod, str) and re.fullmatch(r"[a-z_]{1,40}", kod) else "bez kodu"
 
 
 def zapisz_atomowo(obiekt, plik):
@@ -60,6 +75,7 @@ class ZrodloCareLink:
         class Klient(self.bib.CareLinkClient):
             def _write_token_file(self, obj, filename):
                 zapisz_atomowo(obj, filename)
+                log.info("Logowanie odswiezone automatycznie")
 
             def _get_patient(self, config, token_data):
                 """Wywolywane tylko dla konta opiekuna."""

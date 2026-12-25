@@ -41,6 +41,7 @@ class CareLink(unittest.TestCase):
         self.z = ZrodloCareLink(self.plik)
         self.kod_danych, self.kod_tokenu, self.siec = 200, 200, True
         self.pacjenci, self.kod_pacjentow = [{"username": "p"}], 200
+        self.blad = "invalid_grant"
         self.limity = []
         self._get, self._post = requests.get, requests.post
         requests.get, requests.post = self.get, self.post
@@ -70,7 +71,7 @@ class CareLink(unittest.TestCase):
         if not self.siec:
             raise requests.exceptions.ConnectionError()
         if url.endswith("/token"):
-            return Odp({"access_token": token(7200), "refresh_token": "nowy"}, self.kod_tokenu)
+            return Odp({"access_token": token(7200), "refresh_token": "nowy", "error": self.blad}, self.kod_tokenu)
         return Odp({"patientData": paczka(seria(3))}, self.kod_danych)
 
     def test_pobranie_i_limity(self):
@@ -79,7 +80,10 @@ class CareLink(unittest.TestCase):
 
     def test_odswiezenie_tokenu_zapisane(self):
         self.zapisz(token(10))
-        self.z.pobierz()
+        with self.assertLogs("cukier.carelink", "INFO") as dziennik:
+            self.z.pobierz()
+        self.assertEqual(len(dziennik.output), 1)
+        self.assertIn("odswiezone automatycznie", dziennik.output[0])
         with open(self.plik) as f:
             self.assertEqual(json.load(f)["refresh_token"], "nowy")
         self.assertEqual(os.listdir(os.path.dirname(self.plik)), ["logindata.json"])
@@ -104,6 +108,18 @@ class CareLink(unittest.TestCase):
         self.assertFalse(self.z.zmieniono_logowanie())
         os.utime(self.plik, ns=(1, 1))
         self.assertTrue(self.z.zmieniono_logowanie())
+
+    def test_powod_odmowy_bez_tajnych_danych(self):
+        self.kod_tokenu = 403
+        for blad, oczekiwane in (("invalid_grant", "invalid_grant"), ("Token ABC123", "bez kodu"), (None, "bez kodu")):
+            self.zapisz(token(10))
+            self.blad = blad
+            with self.assertLogs("cukier.carelink", "WARNING") as dziennik, self.assertRaises(BladLogowania):
+                self.z.pobierz()
+            t = " ".join(dziennik.output)
+            self.assertIn("HTTP 403, " + oczekiwane, t)
+            for tajne in ("ABC123", "stary", "nowy"):
+                self.assertNotIn(tajne, t)
 
     def test_odrzucone_logowanie_na_starcie(self):
         self.kod_danych, self.kod_tokenu = 401, 400

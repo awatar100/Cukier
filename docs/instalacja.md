@@ -86,7 +86,7 @@ Potrzebujesz osobnego konta **Care Partner**, używanego tylko przez ten system 
 
 1. W aplikacji CareLink Connect zaloguj się na konto Care Partner i wyślij prośbę, podając nazwę użytkownika CareLink pacjenta. Oba konta muszą być z tego samego kraju.
 2. Pacjent akceptuje prośbę w ciągu 24 godzin w aplikacji MiniMed Mobile (Synchronizacja z CareLink, zarządzanie opiekunami) albo na stronie CareLink Personal.
-3. Sprawdź, czy w CareLink Connect widać odczyty, i wyloguj się z aplikacji.
+3. Sprawdź, czy w CareLink Connect widać odczyty, i wyloguj się z aplikacji. **Od chwili zalogowania skryptem nie loguj się na to konto nigdzie indziej.** Unieważnia to sesję serwera, a błąd pojawia się dopiero po ok. 3 godzinach.
 
 Logowanie wykonuje człowiek na komputerze z ekranem, bo trzeba rozwiązać captchę. Potrzebne są: Firefox, Git i Python 3.11.
 
