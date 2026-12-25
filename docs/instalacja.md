@@ -82,6 +82,12 @@ Strona wyświetlacza też nie ma hasła: każdy w sieci lokalnej może zmienić 
 
 Potrzebujesz osobnego konta **Care Partner**, używanego tylko przez ten system i połączonego z kontem pacjenta w aplikacji CareLink Connect. Logowanie dwuskładnikowe (MFA) nie jest obsługiwane.
 
+**Połączenie z pacjentem** zrób przed logowaniem skryptem. Skrypt nie pyta o pacjenta: listę obserwowanych osób podaje CareLink, a program bierze pierwszą. Konto ma więc obserwować tylko jedną osobę.
+
+1. W aplikacji CareLink Connect zaloguj się na konto Care Partner i wyślij prośbę, podając nazwę użytkownika CareLink pacjenta. Oba konta muszą być z tego samego kraju.
+2. Pacjent akceptuje prośbę w ciągu 24 godzin w aplikacji MiniMed Mobile (Synchronizacja z CareLink, zarządzanie opiekunami) albo na stronie CareLink Personal.
+3. Sprawdź, czy w CareLink Connect widać odczyty, i wyloguj się z aplikacji.
+
 Logowanie wykonuje człowiek na komputerze z ekranem, bo trzeba rozwiązać captchę. Potrzebne są: Firefox, Git i Python 3.11.
 
 1. Pobierz skrypt logowania do folderu, który **nie** jest synchronizowany z chmurą:

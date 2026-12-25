@@ -40,6 +40,7 @@ class CareLink(unittest.TestCase):
         self.zapisz(token(7200))
         self.z = ZrodloCareLink(self.plik)
         self.kod_danych, self.kod_tokenu, self.siec = 200, 200, True
+        self.pacjenci, self.kod_pacjentow = [{"username": "p"}], 200
         self.limity = []
         self._get, self._post = requests.get, requests.post
         requests.get, requests.post = self.get, self.post
@@ -62,7 +63,7 @@ class CareLink(unittest.TestCase):
                         "system_endpoints": {"token_endpoint_path": "/token"}})
         if url.endswith("/users/me"):
             return Odp({"role": "CARE_PARTNER_OUS"}, self.kod_danych) if self.kod_danych == 200 else Odp({}, self.kod_danych)
-        return Odp([{"username": "p"}])
+        return Odp(self.pacjenci, self.kod_pacjentow)
 
     def post(self, url, **k):
         self.limity.append(k.get("timeout"))
@@ -84,6 +85,16 @@ class CareLink(unittest.TestCase):
         self.assertEqual(os.listdir(os.path.dirname(self.plik)), ["logindata.json"])
         if os.name == "posix":
             self.assertEqual(os.stat(self.plik).st_mode & 0o777, 0o600)
+
+    def test_pacjent_polaczony_pozniej(self):
+        self.pacjenci = []
+        with self.assertRaisesRegex(BladSieci, "nie ma polaczonego pacjenta"):
+            self.z.pobierz()
+        self.pacjenci, self.kod_pacjentow = {}, 503
+        with self.assertRaisesRegex(BladSieci, "lista pacjentow, HTTP 503"):
+            self.z.pobierz()
+        self.pacjenci, self.kod_pacjentow = [{"username": "p"}], 200
+        self.assertEqual(self.z.pobierz()["lastSG"]["sg"], 120)      # bez restartu programu
 
     def test_odrzucone_odswiezenie(self):
         self.zapisz(token(10))

@@ -60,6 +60,12 @@ class ZrodloCareLink:
         class Klient(self.bib.CareLinkClient):
             def _write_token_file(self, obj, filename):
                 zapisz_atomowo(obj, filename)
+
+            def _get_patient(self, config, token_data):
+                """Wywolywane tylko dla konta opiekuna."""
+                pacjent = super()._get_patient(config, token_data)
+                self.brak_pacjenta = pacjent is None
+                return pacjent
         self._klasa = Klient
 
     def _czas_pliku(self):
@@ -82,6 +88,10 @@ class ZrodloCareLink:
             self._odrzuc("brak pliku logindata.json")
         k = self._klasa(tokenFile=self.plik)
         if k.init():
+            if getattr(k, "brak_pacjenta", False):      # nie zapamietuj: zaproszenie moze zostac przyjete pozniej
+                kod = k.getLastResponseCode()
+                raise BladSieci("konto Care Partner nie ma polaczonego pacjenta" if kod == 200
+                                else "lista pacjentow, HTTP %s" % (kod or "-"))
             self._klient = k
             return
         kod = k.getLastResponseCode()

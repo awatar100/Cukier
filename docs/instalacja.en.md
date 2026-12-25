@@ -82,6 +82,12 @@ The display's page has no password either: anyone on the local network can chang
 
 You need a separate **Care Partner** account, used only by this system and linked to the patient's account in the CareLink Connect app. Two-factor login (MFA) is not supported.
 
+**Link the patient** before you run the login script. The script does not ask for a patient: CareLink returns the list of followed people and the program takes the first one, so the account should follow only one person.
+
+1. In the CareLink Connect app, log in to the Care Partner account and send a request using the patient's CareLink username. Both accounts must be registered in the same country.
+2. The patient accepts the request within 24 hours in the MiniMed Mobile app (Sync to CareLink, Manage Care Partners) or on the CareLink Personal website.
+3. Check that CareLink Connect shows the readings, then log out of the app.
+
 A person must log in on a computer with a screen, because there is a captcha to solve. You need Firefox, Git and Python 3.11.
 
 1. Get the login script into a folder that is **not** synchronised to a cloud:
