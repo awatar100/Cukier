@@ -113,6 +113,22 @@ static void odpytywanie() {
   s.podaj("150,150", "OK", 310, false);                 // nic nowego: za 30 s
   s.idz(29000); SPR(!s.r.czasPytac());
   s.idz(1100); SPR(s.r.czasPytac());
+  // Nowy pomiar razem z bledem: komunikat nie moze wisiec caly okres.
+  for (const char* st : {"NotRecived", "NoGoodData", "Other", "NoServer"}) {
+    s.podaj("150,150", st, 100);
+    s.idz(29000); SPR(!s.r.czasPytac());
+    s.idz(1100); SPR(s.r.czasPytac());
+  }
+  // Opozniony pomiar: pytaj, zanim liczba zniknie (granica 900 s).
+  s.podaj("150,150", "OK", 700);
+  s.idz(139000); SPR(!s.r.czasPytac());
+  s.idz(1100); SPR(s.r.czasPytac() && s.r.ekran() == E_LICZBA);
+  s.podaj("150,150", "OK", 890);
+  s.idz(29000); SPR(!s.r.czasPytac());
+  s.idz(1100); SPR(s.r.czasPytac());
+  s.podaj("150,150", "OK", 420);                        // zwykle opoznienie: pelny okres
+  s.idz(299000); SPR(!s.r.czasPytac());
+  s.idz(1100); SPR(s.r.czasPytac());
 }
 
 static void staryIBledy() {

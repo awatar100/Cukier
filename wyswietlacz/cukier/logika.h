@@ -396,7 +396,7 @@ class Rdzen {
     } else if (!jestOdczyt(r.status)) {
       alarm.przerwij();
     }
-    planuj(nowy ? u.okres_min * 60 : PONOW_S, teraz);
+    planuj(nowy && jestOdczyt(r.status) ? doPytania() : uint32_t(PONOW_S), teraz);
   }
 
   // Proxy nie odpowiada: jedna szybka ponowna proba, potem BRAK SIECI.
@@ -481,7 +481,15 @@ class Rdzen {
 
   void planuj(uint32_t s, uint32_t teraz) { odPytania_.start(teraz); czekaj_ = s; }
   uint32_t pelny() const { return (u.okres_min > 5 ? u.okres_min : 5) * 60u; }
-  bool stary() const { return wiek_.s > u.okres_min * 60u + 600u; }
+  uint32_t granica() const { return u.okres_min * 60u + 600u; }
+  bool stary() const { return wiek_.s > granica(); }
+  // Pomiar bywa opozniony juz przy odbiorze: zapytaj minute przed uznaniem go za stary.
+  uint32_t doPytania() const {
+    uint32_t okres = u.okres_min * 60u, g = granica();
+    uint32_t zostalo = g > wiek_.s + 60 ? g - wiek_.s - 60 : 0;
+    if (zostalo < PONOW_S) zostalo = PONOW_S;
+    return zostalo < okres ? zostalo : okres;
+  }
 
   bool przewijaj(Obraz o, const char* t) {        // prawda = tekst przeszedl caly
     if (t != ostatni_) { ostatni_ = t; pozycja_ = 0; }

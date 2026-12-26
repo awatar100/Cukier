@@ -41,6 +41,7 @@ class Stan:
         self._byl_blad = False
         self._logowanie_zle = False
         self._opis_w_logu = None
+        self._status_w_logu = None
 
     # --- zapis (watek pobierajacy) ---
     def nowe_dane(self, patient_data):
@@ -103,6 +104,10 @@ class Stan:
             teraz = self.zegar()
             status, kod = self._ocen(teraz)
             ost = self.bufor.ostatni()
+            if (status, kod) != self._status_w_logu:      # bez wartosci glukozy
+                log.info("Status dla klientow: %s (%s), wiek pomiaru %s s", status, kod,
+                         int(teraz - ost.t) if ost else "-")
+                self._status_w_logu = (status, kod)
             szczegoly = OPISY[kod]
             if kod in ("CZUJNIK", "NIEZNANY", "AKTUALIZACJA") and self._odczyt:
                 szczegoly += " (%s / %s)" % (self._odczyt.sensor_state or "-", self._odczyt.system or "-")

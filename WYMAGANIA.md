@@ -222,7 +222,7 @@ Moduły 1-3 (kolumny 0-23): pasek czasu w wierszu 0, cyfry w wierszach 1-7. Modu
 **Pasek czasu**
 - Pusty w chwili odebrania nowego `seq`. Zapala się równomiernie od lewej do 24 punktów w czasie P = większa z wartości: 5 min i ustawienie b).
 - Po P + 90 s bez nowego `seq` cały pasek miga (500 ms / 500 ms) do czasu nowego odczytu.
-- Gdy odpytanie nie przyniosło nowego `seq`, ponawiaj co 30 s zamiast czekać pełny okres.
+- Gdy odpytanie nie przyniosło nowego `seq` albo status to błąd, ponawiaj co 30 s zamiast czekać pełny okres. Opóźniony pomiar: zapytaj najpóźniej minutę przed uznaniem go za stary.
 
 **Stary odczyt**
 - Wemos dolicza czas lokalnie do `wiek_s`. Gdy wiek przekroczy b) + 10 min, liczba znika i pojawia się komunikat.
