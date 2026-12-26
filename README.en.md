@@ -22,6 +22,7 @@ pump -> phone (MiniMed Mobile) -> CareLink cloud -> proxy (Linux) -> TCP 1999 ->
 | `proxy/` | Python service: gets data from CareLink and serves it on ports 1999 and 2000 |
 | `wyswietlacz/` | program for the Wemos D1 mini and tests of its logic |
 | `docs/` | [installation](docs/instalacja.en.md), [wiring](docs/schemat-polaczen.en.md), [protocol and API](docs/protokol.en.md), [troubleshooting](docs/rozwiazywanie-problemow.en.md) |
+| `3D/` | enclosure: STL files for printing and the SpaceClaim design |
 
 ## Parts
 
@@ -71,4 +72,6 @@ g++ -std=c++17 -Wall -Wextra -o build/test_logika testy/test_logika.cpp && build
 
 ## License and credits
 
-[AGPL-3.0](LICENSE). The project includes the [carelink-python-client](https://github.com/ondrej1024/carelink-python-client) library by Ondrej Wisniewski (AGPL-3.0).
+- Project code: Pawel Romanowski, [spec-electronic.pl](https://spec-electronic.pl), [BSD 3-Clause license](LICENSE).
+- The `proxy/vendor` directory contains the [carelink-python-client](https://github.com/ondrej1024/carelink-python-client) library by Ondrej Wisniewski, licensed under [AGPL-3.0](proxy/vendor/LICENSE.carelink-python-client).
+- The proxy uses that library, so the proxy distributed together with it is covered as a whole by AGPL-3.0. The display firmware does not use it.

@@ -170,7 +170,9 @@ class WWW(unittest.TestCase):
         self.assertEqual(kod, 200)
         self.assertIn("Nie zastępuje alarmów pompy i nie służy do dawkowania insuliny", t)
         self.assertNotIn("%SYMULACJA%", t)
-        self.assertNotIn("https://", t)         # nic z internetu
+        link = '<a href="https://spec-electronic.pl"'
+        self.assertEqual(t.count(link), 1)
+        self.assertNotIn("https://", t.replace(link, ""))   # nic z internetu poza linkiem autora
         self.assertEqual(self.get("/../config.toml")[0], 404)
         self.assertEqual(json.loads(self.get("/api/strona.json")[1])["roznica"], 2)
 

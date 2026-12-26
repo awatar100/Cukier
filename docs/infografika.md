@@ -121,7 +121,7 @@ Dopisek: Odczyt jest opóźniony o kilka minut.
 
 **Ostrzeżenie:** To tylko podgląd. Nie zastępuje alarmów pompy i nie służy do dawkowania insuliny.
 
-**Stopka:** Projekt nieoficjalny, niezwiązany z firmą Medtronic. Otwarty kod, licencja AGPL-3.0.
+**Stopka:** Projekt nieoficjalny, niezwiązany z firmą Medtronic. Otwarty kod, licencja BSD (biblioteka CareLink: AGPL-3.0).
 
 ## 5. Teksty na grafikę: ENGLISH
 
@@ -173,7 +173,7 @@ Note: Readings are delayed by a few minutes.
 
 **Warning:** View only. It does not replace the pump alarms and must not be used for insulin dosing.
 
-**Footer:** Unofficial project, not affiliated with Medtronic. Open source, AGPL-3.0 licence.
+**Footer:** Unofficial project, not affiliated with Medtronic. Open source, BSD licence (CareLink library: AGPL-3.0).
 
 ## 6. Sprawdź przed oddaniem
 

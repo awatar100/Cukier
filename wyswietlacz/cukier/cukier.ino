@@ -1,6 +1,6 @@
 // Cukier: wyswietlacz glukozy (Wemos D1 mini, ESP8266, 4x MAX7219).
 // To tylko podglad. Nie zastepuje alarmow pompy i nie sluzy do dawkowania insuliny.
-// Licencja AGPL-3.0.
+// Made by Pawel Romanowski, https://spec-electronic.pl. Licencja BSD (plik LICENSE).
 #include <DNSServer.h>
 #include <ESP8266WebServer.h>
 #include <ESP8266WiFi.h>
@@ -106,7 +106,7 @@ void obslugaWifi(uint32_t t) {
     bezWifiOd = t;
     if (!bylPolaczony) {
       if (ap) wylaczAp();
-      if (!mdns) { mdns = MDNS.begin("cukier"); if (mdns) MDNS.addService("http", "tcp", 80); }
+      if (!mdns) { mdns = MDNS.begin("cukier"); if (mdns) MDNS.addService("http", "tcp", 80); }   // Zmiana Cukier na np CUKIER1 itd  - wiele wyświetlaczy w 1 sieci LAN
       else MDNS.notifyAPChange();
       rdzen.przewinRaz(WiFi.localIP().toString().c_str());
       rdzen.pytajZaraz(t);

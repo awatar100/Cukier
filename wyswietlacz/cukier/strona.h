@@ -9,7 +9,7 @@ body{background:#0d0600;color:#ff8400;font:18px/1.4 'Courier New',monospace;marg
 h1{font-size:28px;margin:8px 0}fieldset{border:1px solid #ff8400;background:#1a0c00;margin:0 0 16px;padding:12px}legend{font-weight:bold;padding:0 6px}
 label{display:block;margin:12px 0 4px}input,select{background:#1a0c00;border:1px solid #ff8400;color:#ff8400;padding:8px;font:inherit;width:100%;box-sizing:border-box;min-height:44px}
 input[type=range]{padding:0;accent-color:#ff8400}button{font:bold 20px 'Courier New',monospace;background:#331a00;color:#ff8400;border:1px solid #ff8400;padding:12px;margin:6px 0;width:100%;min-height:52px}
-button.g{background:#ff8400;color:#0d0600}:focus-visible{outline:3px solid #ffd9ad}.b{background:#ff8400;color:#0d0600;font-weight:bold;padding:10px;margin:8px 0}[hidden]{display:none}
+button.g{background:#ff8400;color:#0d0600}:focus-visible{outline:3px solid #ffd9ad}.b{background:#ff8400;color:#0d0600;font-weight:bold;padding:10px;margin:8px 0}[hidden]{display:none}footer{font-size:16px;text-align:center}a{color:inherit;display:inline-block;padding:10px 0}
 </style></head><body>
 <h1>CUKIER</h1>
 <p><b>To tylko podgląd. Nie zastępuje alarmów pompy i nie służy do dawkowania insuliny. / View only. It does not replace the pump alarms and must not be used for insulin dosing.</b></p>
@@ -45,6 +45,7 @@ button.g{background:#ff8400;color:#0d0600}:focus-visible{outline:3px solid #ffd9
 <div class="b" id="wynik" role="alert" hidden></div>
 <button class="g" id="zapisz">Zapisz / Save</button>
 </form>
+<footer><a href="https://spec-electronic.pl" target="_blank" rel="noopener noreferrer">Made by Pawel Romanowski BSD license</a></footer>
 <script>
 const $=i=>document.getElementById(i),f=$('f');let d;
 const N={ssid:'Nazwa Wi-Fi / Wi-Fi name',haslo:'Hasło Wi-Fi (8-64 znaki) / Wi-Fi password (8-64 characters)',ip:'Adres IP proxy / Proxy IP address',skala_od:'Skala od / Scale from',skala_do:'Skala: różnica min. 40 / Scale: difference min. 40',prog_niski:'Próg niski 50-120 / Low limit',prog_wysoki:'Próg wysoki 160-380 / High limit'};

@@ -14,7 +14,7 @@ hr { border:0; border-top:1px solid #ff8400; box-shadow:0 0 3px #ff8400; }
 .btn:hover { background:#ff8400; color:#0d0600; }
 .btn { min-height:44px; min-width:52px; font-size:18px; }
 .btn[aria-pressed="true"] { background:#ff8400; color:#0d0600; text-shadow:none; }
-.btn:focus-visible, summary:focus-visible, svg:focus-visible { outline:3px solid #ffd9ad; outline-offset:2px; }
+.btn:focus-visible, summary:focus-visible, a:focus-visible, svg:focus-visible { outline:3px solid #ffd9ad; outline-offset:2px; }
 main, header { max-width:1100px; margin-left:auto; margin-right:auto; }
 header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
 h1 { margin:0; font-size:inherit; }
@@ -38,6 +38,8 @@ h1 { margin:0; font-size:inherit; }
 summary { cursor:pointer; font-size:18px; padding:8px 0; }
 table { border-collapse:collapse; font-size:18px; }
 td, th { text-align:left; padding:4px 24px 4px 0; border-bottom:1px solid #5c3000; }
+footer { margin-top:16px; font-size:16px; }
+footer a { color:inherit; display:inline-block; padding:10px 0; }
 [hidden] { display:none !important; }
 @media (max-width:600px) { body { margin:10px; } .ascii-art { font-size:6px; line-height:6px; } #wykres { height:260px; } }
 </style>
@@ -75,6 +77,7 @@ td, th { text-align:left; padding:4px 24px 4px 0; border-bottom:1px solid #5c300
 </section>
 <hr>
 <p class="uwaga" data-t="uwaga"></p>
+<footer><a href="https://spec-electronic.pl" target="_blank" rel="noopener noreferrer">Made by Pawel Romanowski BSD license</a></footer>
 </main>
 <script>
 "use strict";

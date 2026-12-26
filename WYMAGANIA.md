@@ -276,7 +276,7 @@ docs/       protokol, schemat polaczen, instalacja, rozwiazywanie problemow (PL 
 ```
 
 - README PL i EN o tej samej treści: opis, schemat, lista części, instalacja od zera, ponowne logowanie, ograniczenia.
-- Licencja: `carelink-python-client` jest na **AGPL-3.0**, więc projekt także. Podaj autora i link.
+- Licencja: kod własny na **BSD** (3 punkty). `carelink-python-client` jest na **AGPL-3.0**, więc proxy razem z tą biblioteką podlega AGPL-3.0. Podaj autora i link.
 - Zaznacz, że projekt jest nieoficjalny i niezwiązany z Medtronic, a zmiany po stronie CareLink mogą go zepsuć.
 - Zrzuty ekranu tylko z trybu symulacji. Przed publikacją przeszukaj **całą historię git** pod kątem sekretów.
 

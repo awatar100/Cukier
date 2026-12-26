@@ -22,6 +22,7 @@ pompa -> telefon (MiniMed Mobile) -> chmura CareLink -> proxy (Linux) -> TCP 199
 | `proxy/` | usługa w Pythonie: pobiera dane z CareLink, podaje je na portach 1999 i 2000 |
 | `wyswietlacz/` | program dla Wemos D1 mini i testy jego logiki |
 | `docs/` | [instalacja](docs/instalacja.md), [połączenia](docs/schemat-polaczen.md), [protokół i API](docs/protokol.md), [rozwiązywanie problemów](docs/rozwiazywanie-problemow.md) |
+| `3D/` | obudowa: pliki STL do druku i projekt SpaceClaim |
 
 ## Lista części
 
@@ -71,4 +72,6 @@ g++ -std=c++17 -Wall -Wextra -o build/test_logika testy/test_logika.cpp && build
 
 ## Licencja i autorzy
 
-[AGPL-3.0](LICENSE). Projekt zawiera bibliotekę [carelink-python-client](https://github.com/ondrej1024/carelink-python-client), której autorem jest Ondrej Wisniewski (AGPL-3.0).
+- Kod projektu: Pawel Romanowski, [spec-electronic.pl](https://spec-electronic.pl), licencja [BSD (3 punkty)](LICENSE).
+- Katalog `proxy/vendor` zawiera bibliotekę [carelink-python-client](https://github.com/ondrej1024/carelink-python-client), której autorem jest Ondrej Wisniewski. Ma ona licencję [AGPL-3.0](proxy/vendor/LICENSE.carelink-python-client).
+- Proxy korzysta z tej biblioteki, więc proxy rozpowszechniane razem z nią podlega jako całość AGPL-3.0. Program wyświetlacza jej nie używa.
