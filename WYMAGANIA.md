@@ -225,7 +225,7 @@ Moduły 1-3 (kolumny 0-23): pasek czasu w wierszu 0, cyfry w wierszach 1-7. Modu
 - Gdy odpytanie nie przyniosło nowego `seq` albo status to błąd, ponawiaj co 30 s zamiast czekać pełny okres. Opóźniony pomiar: zapytaj najpóźniej minutę przed uznaniem go za stary.
 
 **Stary odczyt**
-- Wemos dolicza czas lokalnie do `wiek_s`. Gdy wiek przekroczy b) + 10 min, liczba znika i pojawia się komunikat.
+- Wemos dolicza czas lokalnie do `wiek_s`. Gdy wiek przekroczy b) + 10 min, ale nie mniej niż 15 min, liczba znika i pojawia się komunikat.
 
 **Komunikaty błędów** (`NoServer`, `NotRecived`, `NoGoodData`, `Other`)
 - Przewijane na modułach 1-3 zamiast cyfr i paska. Moduł 4 jest wtedy wygaszony, bo stary trend wprowadza w błąd.

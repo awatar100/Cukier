@@ -131,6 +131,33 @@ static void odpytywanie() {
   s.idz(1100); SPR(s.r.czasPytac());
 }
 
+// Pomiar co 5 min, widoczny na proxy dopiero w wieku 414 s (zmierzone na serwerze).
+static void opoznionePomiary() {
+  for (int okres = 1; okres <= 15; okres++) {
+    Rdzen r;
+    r.u.okres_min = okres;
+    r.start(0);
+    int bledne = 0;
+    for (uint32_t s = 0; s < 7200; s++) {
+      r.tik(s * 1000);
+      if (r.czasPytac()) {
+        Ramka f;
+        f.status = S_OK; f.wiek = 414 + s % 300; f.seq = 1000000 + s - f.wiek;
+        for (auto& v : f.v) v = 120;
+        r.odebrano(f, s * 1000);
+      }
+      bledne += r.ekran() != E_LICZBA;
+    }
+    SPR(bledne == 0);
+  }
+  // Prawdziwa przerwa nadal konczy sie komunikatem, przy 1 min po 15 min.
+  Stanowisko s;
+  s.r.u.okres_min = 1;
+  s.podaj("150,150", "OK", 100);
+  s.idz(799000); SPR(s.r.ekran() == E_LICZBA);
+  s.idz(2000); SPR(s.r.ekran() == E_KOMUNIKAT);
+}
+
 static void staryIBledy() {
   Stanowisko s;
   Obraz o;
@@ -332,7 +359,7 @@ int main(int argc, char**) {
     { Stanowisko s; s.podaj("L,60", "Low"); Obraz o; s.r.rysuj(o); s.idz(1700); pokaz("ZA NISKO", s.r); }
     return 0;
   }
-  ramki(); wykresIStrzalka(); pasek(); odpytywanie(); staryIBledy(); cyfryMieszczaSie(); alarmy(); przepelnienie(); ustawienia();
+  ramki(); wykresIStrzalka(); pasek(); odpytywanie(); opoznionePomiary(); staryIBledy(); cyfryMieszczaSie(); alarmy(); przepelnienie(); ustawienia();
   printf("Sprawdzen: %d, bledow: %d\n", ile, bledy);
   return bledy != 0;
 }

@@ -481,7 +481,8 @@ class Rdzen {
 
   void planuj(uint32_t s, uint32_t teraz) { odPytania_.start(teraz); czekaj_ = s; }
   uint32_t pelny() const { return (u.okres_min > 5 ? u.okres_min : 5) * 60u; }
-  uint32_t granica() const { return u.okres_min * 60u + 600u; }
+  // Co najmniej 15 min, jak w proxy: pomiary docieraja z opoznieniem ok. 7 min.
+  uint32_t granica() const { return pelny() + 600u; }
   bool stary() const { return wiek_.s > granica(); }
   // Pomiar bywa opozniony juz przy odbiorze: zapytaj minute przed uznaniem go za stary.
   uint32_t doPytania() const {
